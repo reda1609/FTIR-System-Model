@@ -9,10 +9,10 @@ A Python version of an ideal FTIR spectrometer model, following the NeoSpectra s
   - [x] Digitize the visibility, responsivity and TS5 curves
   - [x] Sort, remove duplicates, convert visibility to a fraction
   - [x] Interpolate onto an evenly spaced wavenumber grid
-- [ ] **Stage 2: Forward model** (spectrum to interferogram)
+- [x] **Stage 2: Forward model** (spectrum to interferogram)
   - [x] Source spectrum, throughput, input power and sample transmission
   - [x] Retardation grid
-  - [ ] Interferogram
+  - [x] Interferogram
 - [ ] Stage 3: Retrieval (interferogram to spectrum)
 - [ ] Validation cases
 
@@ -36,6 +36,7 @@ python scripts/clean_curves.py
 python scripts/interpolate_curves.py
 python scripts/compute_input_power.py
 python scripts/build_retardation_grid.py
+python scripts/compute_interferogram.py
 ```
 
 ## Stage 1: Data preparation
@@ -65,12 +66,22 @@ The grid covers 1.1 to 2.7 um with 5001 points (step about 1.08 cm^-1).
 |---|---|---|---|
 | 1. Input power | `compute_input_power.py` | `data/processed/grid.csv` | `data/processed/input_power.csv`, `outputs/stage2_input_power.png` |
 | 2. Retardation grid | `build_retardation_grid.py` | Slide values | `data/processed/retardation.csv` |
+| 3. Interferogram | `compute_interferogram.py` | `grid.csv`, `input_power.csv`, `retardation.csv` | `data/processed/interferogram.csv`, `outputs/stage2_interferogram.png` |
 
 - Source: Planck spectrum at 2450 K.
 - Throughput: 0.01 mm^2 sr (slide value, limited by the MEMS).
 - Input power: throughput x source spectrum.
 - Transmission: Lorentzian filter (case 1) and `exp(-A)` for TS5 (case 2).
 - Retardation: -91 to +91 um in 0.5 um steps, 365 points.
+- Coupling efficiency: 0.2.
+
+### Result (no sample) compared with the slides
+
+| Quantity | This code | Slides 19 and 30 |
+|---|---|---|
+| DC level | 0.651 mA | about 0.647 mA |
+| Value at zero retardation | 0.704 mA | about 0.70 mA |
+| Peak without DC | 53 uA | about 52 uA |
 
 ## Limitations
 
@@ -96,6 +107,7 @@ ftir-model/
 │   └── processed/
 │       ├── grid.csv
 │       ├── input_power.csv
+│       ├── interferogram.csv
 │       ├── responsivity.csv
 │       ├── retardation.csv
 │       ├── ts5_absorbance.csv
@@ -103,11 +115,13 @@ ftir-model/
 ├── outputs/              (generated, ignored by git)
 │   ├── stage1_digitized.png
 │   ├── stage1_grid.png
-│   └── stage2_input_power.png
+│   ├── stage2_input_power.png
+│   └── stage2_interferogram.png
 └── scripts/
     ├── build_retardation_grid.py
     ├── clean_curves.py
     ├── compute_input_power.py
+    ├── compute_interferogram.py
     ├── digitize_curves.py
     └── interpolate_curves.py
 ```
