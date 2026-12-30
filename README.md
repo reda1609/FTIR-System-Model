@@ -11,7 +11,7 @@ A Python version of an ideal FTIR spectrometer model, following the NeoSpectra s
   - [x] Interpolate onto an evenly spaced wavenumber grid
 - [ ] **Stage 2: Forward model** (spectrum to interferogram)
   - [x] Source spectrum, throughput, input power and sample transmission
-  - [ ] Retardation grid
+  - [x] Retardation grid
   - [ ] Interferogram
 - [ ] Stage 3: Retrieval (interferogram to spectrum)
 - [ ] Validation cases
@@ -35,6 +35,7 @@ python scripts/digitize_curves.py FTIR_Spectrometer_Model.pdf
 python scripts/clean_curves.py
 python scripts/interpolate_curves.py
 python scripts/compute_input_power.py
+python scripts/build_retardation_grid.py
 ```
 
 ## Stage 1: Data preparation
@@ -63,11 +64,13 @@ The grid covers 1.1 to 2.7 um with 5001 points (step about 1.08 cm^-1).
 | Step | Script | Input | Output |
 |---|---|---|---|
 | 1. Input power | `compute_input_power.py` | `data/processed/grid.csv` | `data/processed/input_power.csv`, `outputs/stage2_input_power.png` |
+| 2. Retardation grid | `build_retardation_grid.py` | Slide values | `data/processed/retardation.csv` |
 
 - Source: Planck spectrum at 2450 K.
 - Throughput: 0.01 mm^2 sr (slide value, limited by the MEMS).
 - Input power: throughput x source spectrum.
 - Transmission: Lorentzian filter (case 1) and `exp(-A)` for TS5 (case 2).
+- Retardation: -91 to +91 um in 0.5 um steps, 365 points.
 
 ## Limitations
 
@@ -94,6 +97,7 @@ ftir-model/
 │       ├── grid.csv
 │       ├── input_power.csv
 │       ├── responsivity.csv
+│       ├── retardation.csv
 │       ├── ts5_absorbance.csv
 │       └── visibility.csv
 ├── outputs/              (generated, ignored by git)
@@ -101,6 +105,7 @@ ftir-model/
 │   ├── stage1_grid.png
 │   └── stage2_input_power.png
 └── scripts/
+    ├── build_retardation_grid.py
     ├── clean_curves.py
     ├── compute_input_power.py
     ├── digitize_curves.py
