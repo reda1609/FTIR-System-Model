@@ -9,7 +9,10 @@ A Python version of an ideal FTIR spectrometer model, following the NeoSpectra s
   - [x] Digitize the visibility, responsivity and TS5 curves
   - [x] Sort, remove duplicates, convert visibility to a fraction
   - [x] Interpolate onto an evenly spaced wavenumber grid
-- [ ] Stage 2: Forward model (spectrum to interferogram)
+- [ ] **Stage 2: Forward model** (spectrum to interferogram)
+  - [x] Source spectrum, throughput, input power and sample transmission
+  - [ ] Retardation grid
+  - [ ] Interferogram
 - [ ] Stage 3: Retrieval (interferogram to spectrum)
 - [ ] Validation cases
 
@@ -31,6 +34,7 @@ Run from the repo root, in this order:
 python scripts/digitize_curves.py FTIR_Spectrometer_Model.pdf
 python scripts/clean_curves.py
 python scripts/interpolate_curves.py
+python scripts/compute_input_power.py
 ```
 
 ## Stage 1: Data preparation
@@ -54,6 +58,17 @@ python scripts/interpolate_curves.py
 
 The grid covers 1.1 to 2.7 um with 5001 points (step about 1.08 cm^-1).
 
+## Stage 2: Forward model
+
+| Step | Script | Input | Output |
+|---|---|---|---|
+| 1. Input power | `compute_input_power.py` | `data/processed/grid.csv` | `data/processed/input_power.csv`, `outputs/stage2_input_power.png` |
+
+- Source: Planck spectrum at 2450 K.
+- Throughput: 0.01 mm^2 sr (slide value, limited by the MEMS).
+- Input power: throughput x source spectrum.
+- Transmission: Lorentzian filter (case 1) and `exp(-A)` for TS5 (case 2).
+
 ## Limitations
 
 - The curves are digitized from low-resolution slide images, so they are estimates.
@@ -61,6 +76,7 @@ The grid covers 1.1 to 2.7 um with 5001 points (step about 1.08 cm^-1).
 - TS5 data ends near 2.59 um. Values above that are not measured (`ts5_measured = 0`).
 - Responsivity drops steeply near 2.7 um: the repeated end value is 0.47 A/W, while the slide curve reaches about 0.40 A/W.
 - The very narrow filter in validation case 1 will need a much finer grid than 5001 points.
+- The slide throughput uses `2 pi NA^2`. The small-angle formula `pi NA^2` would give half.
 
 ## Repository structure
 
@@ -76,14 +92,17 @@ ftir-model/
 │   │   └── visibility.csv
 │   └── processed/
 │       ├── grid.csv
+│       ├── input_power.csv
 │       ├── responsivity.csv
 │       ├── ts5_absorbance.csv
 │       └── visibility.csv
 ├── outputs/              (generated, ignored by git)
 │   ├── stage1_digitized.png
-│   └── stage1_grid.png
+│   ├── stage1_grid.png
+│   └── stage2_input_power.png
 └── scripts/
     ├── clean_curves.py
+    ├── compute_input_power.py
     ├── digitize_curves.py
     └── interpolate_curves.py
 ```
