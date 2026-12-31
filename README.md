@@ -57,6 +57,7 @@ python scripts/retrieve_spectrum.py
 python scripts/compare_spectra.py
 python scripts/compare_zero_padding.py
 python scripts/compare_windows.py
+python scripts/case1_interferogram.py
 ```
 
 ## Stage 1: Data preparation
@@ -169,13 +170,26 @@ with the 66.6 cm^-1 target of slide 30.
 The Gaussian width (`sigma = 0.38 * max retardation`) is our estimate from slide 46; the slides
 do not give it.
 
+### V3: case 1, band pass filter interferogram (slides 43 and 44)
+
+Script: `case1_interferogram.py`. Outputs: `data/processed/case1_interferogram.csv` and
+`outputs/validation_case1_interferogram.png`.
+
+The filter is very narrow, so this case uses 50001 wavenumbers and a 0.05 um retardation step
+(3641 points).
+
+| Quantity | This code | Exact formula | Slide 44 |
+|---|---|---|---|
+| Amplitude at zero | 23.42 nA | 23.35 nA | about 23 nA |
+| Amplitude near 91 um | 22.09 nA | 22.01 nA | about 22 nA |
+
 ## Limitations
 
 - The curves are digitized from low-resolution slide images, so they are estimates.
 - The digitized data stops slightly inside 1.1 to 2.7 um. The end values are repeated there.
 - TS5 data ends near 2.59 um. Values above that are not measured (`ts5_measured = 0`).
 - Responsivity drops steeply near 2.7 um: the repeated end value is 0.47 A/W, while the slide curve reaches about 0.40 A/W.
-- The very narrow filter in validation case 1 will need a much finer grid than 5001 points.
+- The very narrow filter in validation case 1 needs a much finer grid than 5001 points (see V3).
 - The slide throughput uses `2 pi NA^2`. The small-angle formula `pi NA^2` would give half.
 
 ## Repository structure
@@ -192,6 +206,7 @@ ftir-model/
 │   │   ├── ts5_absorbance.csv
 │   │   └── visibility.csv
 │   └── processed/
+│       ├── case1_interferogram.csv
 │       ├── fft_input.csv
 │       ├── grid.csv
 │       ├── input_power.csv
@@ -209,10 +224,12 @@ ftir-model/
 │   ├── stage2_interferogram.png
 │   ├── stage3_comparison.png
 │   ├── stage3_retrieved.png
+│   ├── validation_case1_interferogram.png
 │   ├── validation_windows.png
 │   └── validation_zero_padding.png
 └── scripts/
     ├── build_retardation_grid.py
+    ├── case1_interferogram.py
     ├── clean_curves.py
     ├── compare_spectra.py
     ├── compare_windows.py

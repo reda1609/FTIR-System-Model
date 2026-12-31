@@ -23,6 +23,7 @@ SCRIPTS = [
     "compare_spectra.py",
     "compare_zero_padding.py",
     "compare_windows.py",
+    "case1_interferogram.py",
 ]
 
 
