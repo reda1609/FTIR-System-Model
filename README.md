@@ -16,7 +16,7 @@ A Python version of an ideal FTIR spectrometer model, following the NeoSpectra s
 - [ ] **Stage 3: Retrieval** (interferogram to spectrum)
   - [x] Remove the DC level
   - [x] Apodization, zero padding and centering
-  - [ ] FFT, scaling and cropping to the band
+  - [x] FFT, scaling and cropping to the band
   - [ ] Compare with the input spectrum
 - [ ] Validation cases
 
@@ -43,6 +43,7 @@ python scripts/build_retardation_grid.py
 python scripts/compute_interferogram.py
 python scripts/remove_dc.py
 python scripts/prepare_fft_input.py
+python scripts/retrieve_spectrum.py
 ```
 
 ## Stage 1: Data preparation
@@ -95,12 +96,17 @@ The grid covers 1.1 to 2.7 um with 5001 points (step about 1.08 cm^-1).
 |---|---|---|---|
 | 1. Remove DC | `remove_dc.py` | `data/processed/interferogram.csv` | `data/processed/interferogram_ac.csv` |
 | 2. Window, pad, center | `prepare_fft_input.py` | `data/processed/interferogram_ac.csv` | `data/processed/fft_input.csv` |
+| 3. FFT | `retrieve_spectrum.py` | `data/processed/fft_input.csv` | `data/processed/retrieved_spectrum.csv`, `outputs/stage3_retrieved.png` |
 
 The DC level is the average of the measured signal.
 
 - Window: boxcar (slide 29).
 - Zero padding: 365 to 8192 points.
 - Centering: zero retardation is moved to index 0.
+- Scaling: `2 * step * |FFT|`, giving A um.
+- The retrieved spectrum includes efficiency, responsivity and visibility, so it is a current
+  per unit wavenumber. Slide 34 labels it W nm; the units are A nm.
+- Slide 33 divides the FFT by the 365 samples instead, so its vertical scale is different.
 
 ## Limitations
 
@@ -131,13 +137,15 @@ ftir-model/
 │       ├── interferogram_ac.csv
 │       ├── responsivity.csv
 │       ├── retardation.csv
+│       ├── retrieved_spectrum.csv
 │       ├── ts5_absorbance.csv
 │       └── visibility.csv
 ├── outputs/              (generated, ignored by git)
 │   ├── stage1_digitized.png
 │   ├── stage1_grid.png
 │   ├── stage2_input_power.png
-│   └── stage2_interferogram.png
+│   ├── stage2_interferogram.png
+│   └── stage3_retrieved.png
 └── scripts/
     ├── build_retardation_grid.py
     ├── clean_curves.py
@@ -146,5 +154,6 @@ ftir-model/
     ├── digitize_curves.py
     ├── interpolate_curves.py
     ├── prepare_fft_input.py
-    └── remove_dc.py
+    ├── remove_dc.py
+    └── retrieve_spectrum.py
 ```
