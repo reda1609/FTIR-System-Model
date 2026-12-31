@@ -21,6 +21,7 @@ SCRIPTS = [
     "prepare_fft_input.py",
     "retrieve_spectrum.py",
     "compare_spectra.py",
+    "compare_zero_padding.py",
 ]
 
 

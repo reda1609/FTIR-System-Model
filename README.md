@@ -55,6 +55,7 @@ python scripts/remove_dc.py
 python scripts/prepare_fft_input.py
 python scripts/retrieve_spectrum.py
 python scripts/compare_spectra.py
+python scripts/compare_zero_padding.py
 ```
 
 ## Stage 1: Data preparation
@@ -133,10 +134,23 @@ The largest differences are at the band edges, mainly near 2.7 um where the inpu
 
 ## Validation plan
 
-- [ ] Zero padding comparison: none, 512 and 8192 points (slide 37)
+- [x] Zero padding comparison: none, 512 and 8192 points (slide 37)
 - [ ] Apodization windows: boxcar, Happ-Genzel, Gaussian
 - [ ] Case 1, band pass filter: interferogram, zero padding and windows (slides 43 to 46)
 - [ ] Case 2, TS5: interferogram, retrieval, transmittance and windows (slides 48 to 53)
+
+### V1: zero padding (slide 37)
+
+Script: `compare_zero_padding.py`. Figure: `outputs/validation_zero_padding.png`.
+
+| FFT length | Points in band | Spacing |
+|---|---|---|
+| 365 (none) | 98 | 54.8 cm^-1 |
+| 512 | 138 | 39.1 cm^-1 |
+| 8192 | 2206 | 2.44 cm^-1 |
+
+Zero padding draws the same spectrum with more points. It does not improve resolution, which
+depends on the maximum retardation.
 
 ## Limitations
 
@@ -177,11 +191,13 @@ ftir-model/
 │   ├── stage2_input_power.png
 │   ├── stage2_interferogram.png
 │   ├── stage3_comparison.png
-│   └── stage3_retrieved.png
+│   ├── stage3_retrieved.png
+│   └── validation_zero_padding.png
 └── scripts/
     ├── build_retardation_grid.py
     ├── clean_curves.py
     ├── compare_spectra.py
+    ├── compare_zero_padding.py
     ├── compute_input_power.py
     ├── compute_interferogram.py
     ├── digitize_curves.py
