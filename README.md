@@ -60,6 +60,7 @@ python scripts/compare_windows.py
 python scripts/case1_interferogram.py
 python scripts/case1_retrieval.py
 python scripts/case2_interferogram.py
+python scripts/case2_retrieval.py
 ```
 
 ## Stage 1: Data preparation
@@ -214,6 +215,27 @@ The light after the sample is `input power * exp(-absorbance)`.
 
 Above about 2.59 um the TS5 absorbance is not measured; the last value is repeated.
 
+### V6: case 2, TS5 retrieval (slides 51 and 52)
+
+Script: `case2_retrieval.py`. Outputs: `data/processed/case2_retrieved.csv` and
+`outputs/validation_case2_retrieval.png`.
+
+`transmittance = spectrum with TS5 / spectrum without a sample`
+
+| Peak (um) | True (digitized) | Retrieved | Slide 52 (read from plot) |
+|---|---|---|---|
+| 1.447 | 0.64 | 0.62 | about 0.72 |
+| 1.693 | 0.52 | 0.53 | about 0.62 |
+| 2.110 | 0.53 | 0.62 | about 0.72 |
+| 2.247 | 0.33 | 0.47 | about 0.60 |
+| 2.375 | 0.35 | 0.40 | about 0.50 |
+
+RMS error of the retrieved transmittance from 1.15 to 2.55 um: 0.030.
+
+**Known issue:** the retrieved dips are deeper than on slide 52. The digitizing step makes the
+narrow TS5 peaks wider than in the figure by about the thickness of the drawn line. A test that
+narrowed the peaks by 0.005 um on each side brought the dips close to slide 52.
+
 ## Limitations
 
 - The curves are digitized from low-resolution slide images, so they are estimates.
@@ -239,6 +261,7 @@ ftir-model/
 │   └── processed/
 │       ├── case1_interferogram.csv
 │       ├── case2_interferogram.csv
+│       ├── case2_retrieved.csv
 │       ├── fft_input.csv
 │       ├── grid.csv
 │       ├── input_power.csv
@@ -259,6 +282,7 @@ ftir-model/
 │   ├── validation_case1_interferogram.png
 │   ├── validation_case1_retrieval.png
 │   ├── validation_case2_interferogram.png
+│   ├── validation_case2_retrieval.png
 │   ├── validation_windows.png
 │   └── validation_zero_padding.png
 └── scripts/
@@ -266,6 +290,7 @@ ftir-model/
     ├── case1_interferogram.py
     ├── case1_retrieval.py
     ├── case2_interferogram.py
+    ├── case2_retrieval.py
     ├── clean_curves.py
     ├── compare_spectra.py
     ├── compare_windows.py
