@@ -13,11 +13,11 @@ A Python version of an ideal FTIR spectrometer model, following the NeoSpectra s
   - [x] Source spectrum, throughput, input power and sample transmission
   - [x] Retardation grid
   - [x] Interferogram
-- [ ] **Stage 3: Retrieval** (interferogram to spectrum)
+- [x] **Stage 3: Retrieval** (interferogram to spectrum)
   - [x] Remove the DC level
   - [x] Apodization, zero padding and centering
   - [x] FFT, scaling and cropping to the band
-  - [ ] Compare with the input spectrum
+  - [x] Compare with the input spectrum
 - [ ] Validation cases
 
 ## Setup
@@ -44,6 +44,7 @@ python scripts/compute_interferogram.py
 python scripts/remove_dc.py
 python scripts/prepare_fft_input.py
 python scripts/retrieve_spectrum.py
+python scripts/compare_spectra.py
 ```
 
 ## Stage 1: Data preparation
@@ -97,6 +98,7 @@ The grid covers 1.1 to 2.7 um with 5001 points (step about 1.08 cm^-1).
 | 1. Remove DC | `remove_dc.py` | `data/processed/interferogram.csv` | `data/processed/interferogram_ac.csv` |
 | 2. Window, pad, center | `prepare_fft_input.py` | `data/processed/interferogram_ac.csv` | `data/processed/fft_input.csv` |
 | 3. FFT | `retrieve_spectrum.py` | `data/processed/fft_input.csv` | `data/processed/retrieved_spectrum.csv`, `outputs/stage3_retrieved.png` |
+| 4. Compare | `compare_spectra.py` | `grid.csv`, `input_power.csv`, `retrieved_spectrum.csv` | `outputs/stage3_comparison.png` |
 
 The DC level is the average of the measured signal.
 
@@ -107,6 +109,24 @@ The DC level is the average of the measured signal.
 - The retrieved spectrum includes efficiency, responsivity and visibility, so it is a current
   per unit wavenumber. Slide 34 labels it W nm; the units are A nm.
 - Slide 33 divides the FFT by the 365 samples instead, so its vertical scale is different.
+
+### Retrieval error (no sample)
+
+RMS difference as a percentage of the largest input value:
+
+| Range | Error |
+|---|---|
+| Whole band (1.1 to 2.7 um) | 0.83 % |
+| 1.15 to 2.65 um | 0.31 % |
+
+The largest differences are at the band edges, mainly near 2.7 um where the input drops sharply.
+
+## Validation plan
+
+- [ ] Zero padding comparison: none, 512 and 8192 points (slide 37)
+- [ ] Apodization windows: boxcar, Happ-Genzel, Gaussian
+- [ ] Case 1, band pass filter: interferogram, zero padding and windows (slides 43 to 46)
+- [ ] Case 2, TS5: interferogram, retrieval, transmittance and windows (slides 48 to 53)
 
 ## Limitations
 
@@ -145,10 +165,12 @@ ftir-model/
 │   ├── stage1_grid.png
 │   ├── stage2_input_power.png
 │   ├── stage2_interferogram.png
+│   ├── stage3_comparison.png
 │   └── stage3_retrieved.png
 └── scripts/
     ├── build_retardation_grid.py
     ├── clean_curves.py
+    ├── compare_spectra.py
     ├── compute_input_power.py
     ├── compute_interferogram.py
     ├── digitize_curves.py
