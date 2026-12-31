@@ -59,6 +59,7 @@ python scripts/compare_zero_padding.py
 python scripts/compare_windows.py
 python scripts/case1_interferogram.py
 python scripts/case1_retrieval.py
+python scripts/case2_interferogram.py
 ```
 
 ## Stage 1: Data preparation
@@ -199,6 +200,20 @@ Script: `case1_retrieval.py`. Figure: `outputs/validation_case1_retrieval.png`.
 The boxcar width of 16.0 nm matches the 16 nm resolution at 1550 nm quoted on slide 27.
 `|B|` is `|FFT| / number of samples`, the scale used on slides 45 and 46.
 
+### V5: case 2, TS5 interferogram (slides 48 to 50)
+
+Script: `case2_interferogram.py`. Outputs: `data/processed/case2_interferogram.csv` and
+`outputs/validation_case2_interferogram.png`.
+
+The light after the sample is `input power * exp(-absorbance)`.
+
+| Quantity (DC removed) | This code | Slide 50 (read from plot) |
+|---|---|---|
+| Peak | 44.0 uA | about 42 uA |
+| Minimum | -33.4 uA | about -34 uA |
+
+Above about 2.59 um the TS5 absorbance is not measured; the last value is repeated.
+
 ## Limitations
 
 - The curves are digitized from low-resolution slide images, so they are estimates.
@@ -223,6 +238,7 @@ ftir-model/
 │   │   └── visibility.csv
 │   └── processed/
 │       ├── case1_interferogram.csv
+│       ├── case2_interferogram.csv
 │       ├── fft_input.csv
 │       ├── grid.csv
 │       ├── input_power.csv
@@ -242,12 +258,14 @@ ftir-model/
 │   ├── stage3_retrieved.png
 │   ├── validation_case1_interferogram.png
 │   ├── validation_case1_retrieval.png
+│   ├── validation_case2_interferogram.png
 │   ├── validation_windows.png
 │   └── validation_zero_padding.png
 └── scripts/
     ├── build_retardation_grid.py
     ├── case1_interferogram.py
     ├── case1_retrieval.py
+    ├── case2_interferogram.py
     ├── clean_curves.py
     ├── compare_spectra.py
     ├── compare_windows.py

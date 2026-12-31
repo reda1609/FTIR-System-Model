@@ -25,6 +25,7 @@ SCRIPTS = [
     "compare_windows.py",
     "case1_interferogram.py",
     "case1_retrieval.py",
+    "case2_interferogram.py",
 ]
 
 
