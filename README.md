@@ -1,7 +1,7 @@
 # FTIR Spectrometer Model
 
 A Python version of an ideal FTIR spectrometer model, following the NeoSpectra slide deck
-"FTIR Spectrometer Model" (Mohamed Badr, January 2020). We use the values given in the slides.
+"FTIR Spectrometer Model". We use the values given in the slides.
 
 ## Progress
 
