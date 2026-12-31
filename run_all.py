@@ -24,6 +24,7 @@ SCRIPTS = [
     "compare_zero_padding.py",
     "compare_windows.py",
     "case1_interferogram.py",
+    "case1_retrieval.py",
 ]
 
 

@@ -58,6 +58,7 @@ python scripts/compare_spectra.py
 python scripts/compare_zero_padding.py
 python scripts/compare_windows.py
 python scripts/case1_interferogram.py
+python scripts/case1_retrieval.py
 ```
 
 ## Stage 1: Data preparation
@@ -138,7 +139,7 @@ The largest differences are at the band edges, mainly near 2.7 um where the inpu
 
 - [x] Zero padding comparison: none, 512 and 8192 points (slide 37)
 - [x] Apodization windows: boxcar, Happ-Genzel, Gaussian
-- [ ] Case 1, band pass filter: interferogram, zero padding and windows (slides 43 to 46)
+- [x] Case 1, band pass filter: interferogram, zero padding and windows (slides 43 to 46)
 - [ ] Case 2, TS5: interferogram, retrieval, transmittance and windows (slides 48 to 53)
 
 ### V1: zero padding (slide 37)
@@ -183,6 +184,21 @@ The filter is very narrow, so this case uses 50001 wavenumbers and a 0.05 um ret
 | Amplitude at zero | 23.42 nA | 23.35 nA | about 23 nA |
 | Amplitude near 91 um | 22.09 nA | 22.01 nA | about 22 nA |
 
+### V4: case 1, retrieval (slides 45 and 46)
+
+Script: `case1_retrieval.py`. Figure: `outputs/validation_case1_retrieval.png`.
+
+| Case | Peak (um) | Height of &#124;B&#124; | Width (FWHM) |
+|---|---|---|---|
+| No zero padding | 1.5560 | 7.97e-9 | 30.4 nm (too coarse to measure well) |
+| N = 8192 | 1.5515 | 1.11e-8 | 16.2 nm |
+| N = 32768, boxcar | 1.5500 | 1.13e-8 | 16.0 nm |
+| N = 32768, Happ-Genzel | 1.5500 | 6.19e-9 | 24.2 nm |
+| N = 32768, Gaussian | 1.5500 | 5.42e-9 | 26.7 nm |
+
+The boxcar width of 16.0 nm matches the 16 nm resolution at 1550 nm quoted on slide 27.
+`|B|` is `|FFT| / number of samples`, the scale used on slides 45 and 46.
+
 ## Limitations
 
 - The curves are digitized from low-resolution slide images, so they are estimates.
@@ -225,11 +241,13 @@ ftir-model/
 │   ├── stage3_comparison.png
 │   ├── stage3_retrieved.png
 │   ├── validation_case1_interferogram.png
+│   ├── validation_case1_retrieval.png
 │   ├── validation_windows.png
 │   └── validation_zero_padding.png
 └── scripts/
     ├── build_retardation_grid.py
     ├── case1_interferogram.py
+    ├── case1_retrieval.py
     ├── clean_curves.py
     ├── compare_spectra.py
     ├── compare_windows.py
