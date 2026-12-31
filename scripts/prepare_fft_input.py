@@ -9,14 +9,29 @@ import numpy as np
 DATA_DIR = Path("data/processed")
 
 N_FFT = 8192      # total length after zero padding (slide 37)
+# Gaussian width as a fraction of the maximum retardation. The slides give no value:
+# this is our estimate from the peak heights on slide 46.
+GAUSSIAN_SIGMA = 0.38
 
 
-def prepare_fft_input(signal, n_fft=N_FFT):
+def make_window(name, size):
+    """Apodization window from -max retardation to +max retardation."""
+    x = np.linspace(-1, 1, size)            # delta / max retardation
+    if name == "boxcar":
+        return np.ones(size)
+    if name == "happ_genzel":
+        return 0.54 + 0.46 * np.cos(np.pi * x)
+    if name == "gaussian":
+        return np.exp(-x ** 2 / (2 * GAUSSIAN_SIGMA ** 2))
+    raise ValueError(f"unknown window: {name}")
+
+
+def prepare_fft_input(signal, n_fft=N_FFT, window_name="boxcar"):
     """Window the interferogram, pad it with zeros and put delta = 0 at index 0."""
     half = signal.size // 2                 # position of delta = 0
 
-    # boxcar window (slide 29): keep every measured point as it is
-    window = np.ones(signal.size)
+    # boxcar is the default (slide 29)
+    window = make_window(window_name, signal.size)
 
     padded = np.zeros(n_fft)
     padded[:signal.size] = signal * window

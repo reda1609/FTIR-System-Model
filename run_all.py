@@ -22,6 +22,7 @@ SCRIPTS = [
     "retrieve_spectrum.py",
     "compare_spectra.py",
     "compare_zero_padding.py",
+    "compare_windows.py",
 ]
 
 

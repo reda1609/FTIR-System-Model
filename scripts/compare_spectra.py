@@ -25,17 +25,20 @@ def relative_error(retrieved, expected):
     return 100 * np.sqrt(np.mean((retrieved - expected) ** 2)) / expected.max()
 
 
-def main():
+def expected_spectrum(wavenumber):
+    """What the interferometer "should" give back, at the requested wavenumbers."""
     grid = load("grid")
     power = load("input_power")["input_power_W_um"]
+    spectrum = (COUPLING_EFFICIENCY * grid["responsivity_A_per_W"]
+                * grid["visibility_fraction"] * power)
+    return np.interp(wavenumber, grid["wavenumber_per_um"], spectrum)
+
+
+def main():
     result = load("retrieved_spectrum")
 
-    # what the interferometer "should" give back
-    expected = (COUPLING_EFFICIENCY * grid["responsivity_A_per_W"]
-                * grid["visibility_fraction"] * power)
-    # read it at the same wavenumbers as the retrieved spectrum
-    wavenumber = result["wavenumber_per_um"]
-    expected = np.interp(wavenumber, grid["wavenumber_per_um"], expected)
+    # read the expected spectrum at the same wavenumbers as the retrieved one
+    expected = expected_spectrum(result["wavenumber_per_um"])
     retrieved = result["spectrum_A_um"]
     wavelength = result["wavelength_um"]
 

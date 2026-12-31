@@ -56,6 +56,7 @@ python scripts/prepare_fft_input.py
 python scripts/retrieve_spectrum.py
 python scripts/compare_spectra.py
 python scripts/compare_zero_padding.py
+python scripts/compare_windows.py
 ```
 
 ## Stage 1: Data preparation
@@ -135,7 +136,7 @@ The largest differences are at the band edges, mainly near 2.7 um where the inpu
 ## Validation plan
 
 - [x] Zero padding comparison: none, 512 and 8192 points (slide 37)
-- [ ] Apodization windows: boxcar, Happ-Genzel, Gaussian
+- [x] Apodization windows: boxcar, Happ-Genzel, Gaussian
 - [ ] Case 1, band pass filter: interferogram, zero padding and windows (slides 43 to 46)
 - [ ] Case 2, TS5: interferogram, retrieval, transmittance and windows (slides 48 to 53)
 
@@ -151,6 +152,22 @@ Script: `compare_zero_padding.py`. Figure: `outputs/validation_zero_padding.png`
 
 Zero padding draws the same spectrum with more points. It does not improve resolution, which
 depends on the maximum retardation.
+
+### V2: apodization windows
+
+Script: `compare_windows.py`. Figure: `outputs/validation_windows.png`.
+
+| Window | Line width (FWHM) | Error, whole band | Error, without edges |
+|---|---|---|---|
+| Boxcar | 66.2 cm^-1 | 0.83 % | 0.31 % |
+| Happ-Genzel | 99.8 cm^-1 | 1.03 % | 0.45 % |
+| Gaussian | 110.5 cm^-1 | 1.20 % | 0.68 % |
+
+Smoother windows remove the ripples but make sharp features wider. The boxcar width agrees
+with the 66.6 cm^-1 target of slide 30.
+
+The Gaussian width (`sigma = 0.38 * max retardation`) is our estimate from slide 46; the slides
+do not give it.
 
 ## Limitations
 
@@ -192,11 +209,13 @@ ftir-model/
 │   ├── stage2_interferogram.png
 │   ├── stage3_comparison.png
 │   ├── stage3_retrieved.png
+│   ├── validation_windows.png
 │   └── validation_zero_padding.png
 └── scripts/
     ├── build_retardation_grid.py
     ├── clean_curves.py
     ├── compare_spectra.py
+    ├── compare_windows.py
     ├── compare_zero_padding.py
     ├── compute_input_power.py
     ├── compute_interferogram.py
