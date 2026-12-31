@@ -15,7 +15,7 @@ A Python version of an ideal FTIR spectrometer model, following the NeoSpectra s
   - [x] Interferogram
 - [ ] **Stage 3: Retrieval** (interferogram to spectrum)
   - [x] Remove the DC level
-  - [ ] Apodization, zero padding and centering
+  - [x] Apodization, zero padding and centering
   - [ ] FFT, scaling and cropping to the band
   - [ ] Compare with the input spectrum
 - [ ] Validation cases
@@ -42,6 +42,7 @@ python scripts/compute_input_power.py
 python scripts/build_retardation_grid.py
 python scripts/compute_interferogram.py
 python scripts/remove_dc.py
+python scripts/prepare_fft_input.py
 ```
 
 ## Stage 1: Data preparation
@@ -93,8 +94,13 @@ The grid covers 1.1 to 2.7 um with 5001 points (step about 1.08 cm^-1).
 | Step | Script | Input | Output |
 |---|---|---|---|
 | 1. Remove DC | `remove_dc.py` | `data/processed/interferogram.csv` | `data/processed/interferogram_ac.csv` |
+| 2. Window, pad, center | `prepare_fft_input.py` | `data/processed/interferogram_ac.csv` | `data/processed/fft_input.csv` |
 
 The DC level is the average of the measured signal.
+
+- Window: boxcar (slide 29).
+- Zero padding: 365 to 8192 points.
+- Centering: zero retardation is moved to index 0.
 
 ## Limitations
 
@@ -118,6 +124,7 @@ ftir-model/
 │   │   ├── ts5_absorbance.csv
 │   │   └── visibility.csv
 │   └── processed/
+│       ├── fft_input.csv
 │       ├── grid.csv
 │       ├── input_power.csv
 │       ├── interferogram.csv
@@ -138,5 +145,6 @@ ftir-model/
     ├── compute_interferogram.py
     ├── digitize_curves.py
     ├── interpolate_curves.py
+    ├── prepare_fft_input.py
     └── remove_dc.py
 ```
