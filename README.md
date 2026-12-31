@@ -32,7 +32,17 @@ Put `FTIR_Spectrometer_Model.pdf` in the repo root. PDFs are ignored by git.
 
 ## Run
 
-Run from the repo root, in this order:
+Generate all data files and figures with one command:
+
+```bash
+python run_all.py
+```
+
+If the PDF is somewhere else, pass its path: `python run_all.py path/to/slides.pdf`.
+
+### Run one step at a time
+
+From the repo root, in this order:
 
 ```bash
 python scripts/digitize_curves.py FTIR_Spectrometer_Model.pdf
@@ -144,6 +154,7 @@ ftir-model/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
+├── run_all.py
 ├── data/                 (generated, ignored by git)
 │   ├── raw/
 │   │   ├── responsivity.csv
