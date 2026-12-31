@@ -18,7 +18,7 @@ A Python version of an ideal FTIR spectrometer model, following the NeoSpectra s
   - [x] Apodization, zero padding and centering
   - [x] FFT, scaling and cropping to the band
   - [x] Compare with the input spectrum
-- [ ] Validation cases
+- [x] Validation cases
 
 ## Setup
 
@@ -61,6 +61,7 @@ python scripts/case1_interferogram.py
 python scripts/case1_retrieval.py
 python scripts/case2_interferogram.py
 python scripts/case2_retrieval.py
+python scripts/case2_windows.py
 ```
 
 ## Stage 1: Data preparation
@@ -142,7 +143,7 @@ The largest differences are at the band edges, mainly near 2.7 um where the inpu
 - [x] Zero padding comparison: none, 512 and 8192 points (slide 37)
 - [x] Apodization windows: boxcar, Happ-Genzel, Gaussian
 - [x] Case 1, band pass filter: interferogram, zero padding and windows (slides 43 to 46)
-- [ ] Case 2, TS5: interferogram, retrieval, transmittance and windows (slides 48 to 53)
+- [x] Case 2, TS5: interferogram, retrieval, transmittance and windows (slides 48 to 53)
 
 ### V1: zero padding (slide 37)
 
@@ -210,8 +211,8 @@ The light after the sample is `input power * exp(-absorbance)`.
 
 | Quantity (DC removed) | This code | Slide 50 (read from plot) |
 |---|---|---|
-| Peak | 44.0 uA | about 42 uA |
-| Minimum | -33.4 uA | about -34 uA |
+| Peak | 44.7 uA | about 42 uA |
+| Minimum | -34.1 uA | about -34 uA |
 
 Above about 2.59 um the TS5 absorbance is not measured; the last value is repeated.
 
@@ -224,17 +225,32 @@ Script: `case2_retrieval.py`. Outputs: `data/processed/case2_retrieved.csv` and
 
 | Peak (um) | True (digitized) | Retrieved | Slide 52 (read from plot) |
 |---|---|---|---|
-| 1.447 | 0.64 | 0.62 | about 0.72 |
-| 1.693 | 0.52 | 0.53 | about 0.62 |
-| 2.110 | 0.53 | 0.62 | about 0.72 |
-| 2.247 | 0.33 | 0.47 | about 0.60 |
-| 2.375 | 0.35 | 0.40 | about 0.50 |
+| 1.447 | 0.64 | 0.69 | about 0.72 |
+| 1.693 | 0.53 | 0.59 | about 0.62 |
+| 2.110 | 0.54 | 0.69 | about 0.72 |
+| 2.247 | 0.33 | 0.55 | about 0.60 |
+| 2.375 | 0.35 | 0.45 | about 0.50 |
 
-RMS error of the retrieved transmittance from 1.15 to 2.55 um: 0.030.
+RMS error of the retrieved transmittance from 1.15 to 2.55 um: 0.031.
 
-**Known issue:** the retrieved dips are deeper than on slide 52. The digitizing step makes the
-narrow TS5 peaks wider than in the figure by about the thickness of the drawn line. A test that
-narrowed the peaks by 0.005 um on each side brought the dips close to slide 52.
+The digitizing script removes the extra peak width caused by the thickness of the drawn line
+(2.5 pixels on each side).
+
+### V7: case 2, windows (slide 53)
+
+Script: `case2_windows.py`. Figure: `outputs/validation_case2_windows.png`. The same window is
+applied to the sample and the background.
+
+| Peak (um) | Boxcar | Happ-Genzel | Gaussian |
+|---|---|---|---|
+| 1.447 | 0.69 | 0.79 | 0.81 |
+| 1.693 | 0.59 | 0.71 | 0.73 |
+| 2.110 | 0.69 | 0.77 | 0.78 |
+| 2.247 | 0.55 | 0.67 | 0.69 |
+| 2.375 | 0.45 | 0.59 | 0.61 |
+
+Values are the lowest transmittance near each peak. Smoother windows remove the ripples and make
+the dips shallower.
 
 ## Limitations
 
@@ -283,6 +299,7 @@ ftir-model/
 │   ├── validation_case1_retrieval.png
 │   ├── validation_case2_interferogram.png
 │   ├── validation_case2_retrieval.png
+│   ├── validation_case2_windows.png
 │   ├── validation_windows.png
 │   └── validation_zero_padding.png
 └── scripts/
@@ -291,6 +308,7 @@ ftir-model/
     ├── case1_retrieval.py
     ├── case2_interferogram.py
     ├── case2_retrieval.py
+    ├── case2_windows.py
     ├── clean_curves.py
     ├── compare_spectra.py
     ├── compare_windows.py

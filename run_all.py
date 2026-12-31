@@ -27,6 +27,7 @@ SCRIPTS = [
     "case1_retrieval.py",
     "case2_interferogram.py",
     "case2_retrieval.py",
+    "case2_windows.py",
 ]
 
 
