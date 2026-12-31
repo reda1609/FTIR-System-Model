@@ -56,7 +56,14 @@ def digitize(image, box, x_cal, y_cal, trace, **_):
         y_pixels = np.array([np.median(r) for r in runs])
     else:                   # sharp peaks: upper edge, shifted by half the line width
         half_width = np.median([r.size for r in runs]) / 2
-        y_pixels = np.array([r[0] for r in runs]) + half_width
+        tops = np.array([r[0] for r in runs])
+        # the drawn line also makes every peak wider by half its thickness on each
+        # side: undo this by taking the lowest point (largest pixel row) nearby
+        k = int(round(half_width))
+        padded = np.pad(tops, k, mode="edge")
+        tops = np.array([padded[i:i + 2 * k + 1].max() for i in range(tops.size)])
+        y_pixels = tops + half_width
+        print(f"line half width: {half_width} pixels")
 
     wavelength = pixel_to_value(left + np.array(columns), x_cal)
     value = pixel_to_value(top + y_pixels, y_cal)
